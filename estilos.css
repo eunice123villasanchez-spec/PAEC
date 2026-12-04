@@ -9,6 +9,7 @@ body {
   margin: 0;
   padding: 0;
   font-size: 18px;
+  font-style: italic;
 }
 
 header {
@@ -19,7 +20,7 @@ header {
 
 h1, h2, h3 {
   font-family: 'Times New Roman', Times, serif;
-  color: #14533b;
+  color: #14533b00;
 }
 
 h1 {
@@ -790,4 +791,22 @@ main {
   opacity: 1;
   transform: translateY(0);
   z-index: 3;
+}
+
+.bienvenida {
+  text-align: center;
+  font-size: 2rem;
+  font-weight: bold;
+  color: #ffffff;
+  text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.8);
+  background-color: rgba(92, 16, 16, 0.75);
+  padding: 12px 20px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+h1 {
+  text-align: center;
+  color: #ffffff;
+  margin: 0;
+  text-shadow: 1px 1px 6px rgba(0, 0, 0, 0.85);
 }
