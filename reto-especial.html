@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reto Especial - Eco-Venados</title>
+  <link rel="stylesheet" href="estilos.css">
+  <style>
+      footer a { color: #8ce0c3; }
+
+    body {
+      position: relative;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: linear-gradient(rgba(255, 255, 255, 0), rgba(240, 248, 244, 0)), url("na.jpeg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    main {
+      background-color: rgba(255, 255, 255, 0.82);
+    }
+   </style>
+</head>
+<body>
+  <header>
+    <nav>
+    <a href="index.html">Inicio</a>
+    <a href="que_es_reciclaje.html">¿Qué es el reciclaje?</a>
+    <a href="tipos_residuos.html">Tipos de residuos</a>
+    <a href="tres_r.html">Las 3R</a>
+    <a href="problema_ambiental.html">Problema ambiental</a>
+    <a href="reciclaje_escuela.html">Reciclaje en escuela</a>
+    <a href="reciclaje_comunidad.html">Reciclaje en comunidad</a>
+    <a href="formulario.php">Compromiso</a>
+  </nav>
+  </header>
+
+  <main>
+    <section id="reto-especial" class="reto-bosque-wrap">
+      <h2>Reto Especial: ¡Rescata el Bosque de Eco-Venados!</h2>
+      <p>Clasifica los residuos en el bote correcto antes de que termine el tiempo y haz florecer el bosque.</p>
+
+      <div id="bosque-juego" class="bosque-escena estado-inicial">
+        <div class="hojas-flotantes" aria-hidden="true">
+          <span>🍃</span>
+          <span>🌿</span>
+          <span>🍃</span>
+          <span>🌱</span>
+          <span>🍃</span>
+        </div>
+
+        <div class="hud-juego">
+          <div class="hud-pill">Puntos: <strong id="puntos-juego">0</strong></div>
+          <div class="hud-pill">Racha: <strong id="racha-juego">0</strong></div>
+          <div class="hud-pill">Tiempo: <strong id="tiempo-juego">40s</strong></div>
+          <div class="hud-pill">Bosque: <strong id="limpieza-juego">20%</strong></div>
+        </div>
+
+        <div class="zona-principal-juego">
+          <div class="personaje-venado">
+            <div id="venado-sprite" class="venado-avatar" role="img" aria-label="Venado guardabosques">🦌</div>
+            <div id="mensaje-venado" class="bocadillo-venado">
+              ¡limpiemos el boque! Pulsa un bote para clasificar.
+            </div>
+          </div>
+
+          <div class="estacion-residuo">
+            <span class="etiqueta-residuo">Residuo actual</span>
+            <div id="residuo-actual" class="tarjeta-residuo">
+              <span id="residuo-icono" class="residuo-icono">🧴</span>
+              <span id="residuo-nombre" class="residuo-nombre">Botella de plástico PET</span>
+            </div>
+            <div id="feedback-juego" class="feedback-juego">Listo para empezar</div>
+          </div>
+        </div>
+
+        <div class="botes-grid" id="botes-juego">
+          <button type="button" class="boton-bote bote-reciclable" data-tipo="reciclable">
+            <span class="icono-bote">♻️</span>
+            <strong>Reciclables</strong>
+            <small>PET, lata, papel, cartón</small>
+          </button>
+
+          <button type="button" class="boton-bote bote-organico" data-tipo="organico">
+            <span class="icono-bote">🍂</span>
+            <strong>Orgánicos</strong>
+            <small>Cáscaras, restos de comida, hojas</small>
+          </button>
+
+          <button type="button" class="boton-bote bote-noreciclable" data-tipo="noreciclable">
+            <span class="icono-bote">🚫</span>
+            <strong>No reciclables</strong>
+            <small>Envoltura sucia, unicel, pila</small>
+          </button>
+        </div>
+
+        <div class="controles-juego">
+          <button type="button" id="btn-iniciar-juego" class="btn-accion-juego">Iniciar reto</button>
+        </div>
+
+        <div id="panel-final-juego" class="panel-final-juego" hidden>
+          <h3 id="titulo-final-juego">¡Ronda terminada!</h3>
+          <p id="resumen-final-juego"></p>
+          <button type="button" id="btn-reiniciar-juego" class="btn-accion-juego">Jugar de nuevo</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Proyecto PAEC - Eco-Venados Transformando el Entorno</p>
+  </footer>
+
+  <script>
+  (function () {
+    const residuos = [
+      { nombre: "Botella de plástico PET", icono: "🧴", tipo: "reciclable", pista: "El PET limpio va al bote de reciclables." },
+      { nombre: "Lata de aluminio", icono: "🥫", tipo: "reciclable", pista: "Las latas se reciclan fácilmente." },
+      { nombre: "Cuaderno o papel limpio", icono: "📄", tipo: "reciclable", pista: "El papel seco y limpio es reciclable." },
+      { nombre: "Caja de cartón", icono: "📦", tipo: "reciclable", pista: "El cartón doblado va a reciclables." },
+      { nombre: "Cáscara de plátano", icono: "🍌", tipo: "organico", pista: "Los restos de fruta son residuos orgánicos." },
+      { nombre: "Restos de manzana", icono: "🍎", tipo: "organico", pista: "Los restos de comida van a orgánicos." },
+      { nombre: "Hojas secas del jardín", icono: "🍂", tipo: "organico", pista: "Las hojas secas son materia orgánica." },
+      { nombre: "Bolsita de frituras grasosa", icono: "🛍️", tipo: "noreciclable", pista: "Las envolturas metalizadas o sucias no se reciclan fácil." },
+      { nombre: "Pila usada", icono: "🔋", tipo: "noreciclable", pista: "Las pilas requieren manejo especial y no van al reciclaje común." },
+      { nombre: "Vaso de unicel", icono: "🥤", tipo: "noreciclable", pista: "El unicel suele ir a no reciclables o manejo especial." }
+    ];
+
+    const escena = document.getElementById("bosque-juego");
+    if (!escena) return;
+
+    const elPuntos = document.getElementById("puntos-juego");
+    const elRacha = document.getElementById("racha-juego");
+    const elTiempo = document.getElementById("tiempo-juego");
+    const elLimpieza = document.getElementById("limpieza-juego");
+    const elIcono = document.getElementById("residuo-icono");
+    const elNombre = document.getElementById("residuo-nombre");
+    const elTarjeta = document.getElementById("residuo-actual");
+    const elFeedback = document.getElementById("feedback-juego");
+    const elVenado = document.getElementById("venado-sprite");
+    const elMensajeVenado = document.getElementById("mensaje-venado");
+    const btnIniciar = document.getElementById("btn-iniciar-juego");
+    const btnReiniciar = document.getElementById("btn-reiniciar-juego");
+    const panelFinal = document.getElementById("panel-final-juego");
+    const tituloFinal = document.getElementById("titulo-final-juego");
+    const resumenFinal = document.getElementById("resumen-final-juego");
+    const botonesBote = Array.from(document.querySelectorAll(".boton-bote"));
+
+    let puntos = 0;
+    let racha = 0;
+    let tiempo = 40;
+    let limpieza = 20;
+    let actual = null;
+    let activo = false;
+    let temporizador = null;
+
+    function setBotonesHabilitados(estado) {
+      botonesBote.forEach((btn) => {
+        btn.disabled = !estado;
+      });
+    }
+
+    function animarClase(elemento, clase, duracion) {
+      elemento.classList.remove(clase);
+      void elemento.offsetWidth;
+      elemento.classList.add(clase);
+      setTimeout(() => elemento.classList.remove(clase), duracion);
+    }
+
+    function actualizarHud() {
+      elPuntos.textContent = puntos;
+      elRacha.textContent = racha;
+      elTiempo.textContent = `${tiempo}s`;
+      elLimpieza.textContent = `${limpieza}%`;
+      if (limpieza >= 60) {
+        escena.classList.add("bosque-sano");
+      } else {
+        escena.classList.remove("bosque-sano");
+      }
+    }
+
+    function elegirResiduo() {
+      let candidato = residuos[Math.floor(Math.random() * residuos.length)];
+      if (actual && residuos.length > 1) {
+        while (candidato.nombre === actual.nombre) {
+          candidato = residuos[Math.floor(Math.random() * residuos.length)];
+        }
+      }
+      actual = candidato;
+      elIcono.textContent = actual.icono;
+      elNombre.textContent = actual.nombre;
+      animarClase(elTarjeta, "tarjeta-residuo", 350);
+    }
+
+    function iniciarJuego() {
+      clearInterval(temporizador);
+      puntos = 0;
+      racha = 0;
+      tiempo = 40;
+      limpieza = 20;
+      activo = true;
+      panelFinal.hidden = true;
+      btnIniciar.style.display = "none";
+      setBotonesHabilitados(true);
+      elFeedback.textContent = "¡Elige el bote correcto lo más rápido posible!";
+      elMensajeVenado.textContent = "¡Vamos! Cada acierto hace más verde nuestro bosque.";
+      elegirResiduo();
+      actualizarHud();
+
+      temporizador = setInterval(() => {
+        tiempo -= 1;
+        elTiempo.textContent = `${tiempo}s`;
+        if (tiempo <= 0) {
+          terminarJuego();
+        }
+      }, 1000);
+    }
+
+    function terminarJuego() {
+      clearInterval(temporizador);
+      activo = false;
+      setBotonesHabilitados(false);
+      panelFinal.hidden = false;
+      btnIniciar.style.display = "inline-block";
+      btnIniciar.textContent = "Nueva partida";
+
+      let rango = "Explorador Eco-Venado";
+      if (puntos >= 180) rango = "Guardabosques Maestro 🌿";
+      else if (puntos >= 100) rango = "Defensor del Entorno 🌱";
+
+      tituloFinal.textContent = `¡Tiempo terminado! Rango: ${rango}`;
+      resumenFinal.textContent = `Lograste ${puntos} puntos y llevaste la limpieza del bosque al ${limpieza}%.`;
+      elMensajeVenado.textContent = "¡Gran trabajo cuidando el entorno escolar!";
+    }
+
+    botonesBote.forEach((boton) => {
+      boton.addEventListener("click", () => {
+        if (!activo || !actual) return;
+        const elegido = boton.dataset.tipo;
+
+        if (elegido === actual.tipo) {
+          racha += 1;
+          const extra = Math.min(racha * 5, 25);
+          puntos += 15 + extra;
+          limpieza = Math.min(100, limpieza + 8);
+          elFeedback.textContent = `¡Excelente! +${15 + extra} pts`;
+          elMensajeVenado.textContent = "¡Súper bien! El bosque se ve más vivo.";
+          animarClase(elVenado, "feliz", 550);
+          animarClase(elTarjeta, "anim-acierto", 400);
+          animarClase(boton, "golpe-acierto", 350);
+        } else {
+          racha = 0;
+          puntos = Math.max(0, puntos - 5);
+          limpieza = Math.max(0, limpieza - 6);
+          elFeedback.textContent = actual.pista;
+          elMensajeVenado.textContent = "¡Cuidado! Revisemos bien dónde va ese residuo.";
+          animarClase(elVenado, "alerta", 400);
+          animarClase(elTarjeta, "anim-error", 400);
+          animarClase(boton, "golpe-error", 350);
+        }
+
+        actualizarHud();
+        elegirResiduo();
+      });
+    });
+
+    setBotonesHabilitados(false);
+    elegirResiduo();
+    actualizarHud();
+
+    btnIniciar.addEventListener("click", iniciarJuego);
+    btnReiniciar.addEventListener("click", iniciarJuego);
+  })();
+  </script>
+</body>
+</html>
